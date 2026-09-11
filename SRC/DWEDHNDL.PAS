@@ -1282,8 +1282,6 @@ var     cmd        : string;
         t          : bfile;
         can_run    : boolean;
         srcctx     : PFileContext;
-        dir        : string;
-        batname    : string;
 begin
         cmd := '';
         r := SCRU_NONE;
@@ -1318,20 +1316,9 @@ begin
         end;
 
         if can_run then begin
-                dir := getpathname(ctx.temp);
-                if dir = ctx.temp then dir := '';
-                batname := short_dir(dir) + basename(change_ext(ctx.temp, '.bat'));
-                if not set_exec_cmd(cmd, batname) then begin
-                        handle_error(ctx, 105);
-                        can_run := false;
-                end;
-        end;
-
-        if can_run then begin
                 assign(t, ctx.temp);
                 rewrite(t);
                 if not isopen(t) then begin
-                        FileDelete(batname);
                         handle_error(ctx, 105);
                         can_run := false;
                 end else begin
@@ -1352,7 +1339,10 @@ begin
                 ctx.current := nil;
         end;
 
-        if can_run then ctx.exit_code := EXEC_USER_CMD;
+        if can_run then begin
+                set_exec_cmd(cmd);
+                ctx.exit_code := EXEC_USER_CMD;
+        end;
         if can_run then r := SCRU_QUIT;
         hk_userdef := r;
 end;
