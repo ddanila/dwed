@@ -10,7 +10,15 @@ stack across EXEC, finds `DWEDOVL.EXE` beside its own executable and forwards
 the original DOS command tail. It uses the exact `COMSPEC=` environment entry
 for external commands, restores the original drive and absolute working
 directory, waits for a key and restarts the overlay with the saved session.
-Commands exceeding the DOS command-tail limit are rejected.
+Commands exceeding the DOS command-tail limit are rejected. The C-- launcher's
+batch-file protocol uses different shared memory offsets and is incompatible
+with this launcher.
+
+On initial entry, `@LIST.TXT` opens files named one per line in the list.
+The overlay reads the complete list with the checked metadata reader before
+opening documents. Blank lines and lines starting with `-` or `/` after
+trimming are ignored. Session resume uses the checkpoint instead of reopening
+the list.
 
 Recursive launch protection checks ancestor PSP signatures and a
 `DWED_ACTIVE=1` entry in a private environment passed to the external shell.
