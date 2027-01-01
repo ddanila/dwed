@@ -33,9 +33,25 @@ The current text representation and remaining editing limits are described in
 The previous bundled-binary assessment found successful ordinary edits in LOW
 and HIGH/UMB, but silent empty output on a nearly full disk (also reproduced on
 Microsoft 6.22), tab expansion, physical-line splitting and newline conversion.
-The existing vmenu and event-handler code can support the menu work. The undo
-journal and its remaining editor integration are described in `UNDO.md`. These
-findings are adoption gates, not behaviours to preserve merely to make an initial port pass.
+Keep these cases as regression checks for the [source build](BUILD.md).
+
+## Qualification before adoption
+
+The [classic menus](MENUS.md) dispatch the same commands as shortcuts.
+[Undo and redo](UNDO.md) work in conventional memory. Before promotion:
+
+- Extend checked reads and commits beyond [vertical](VERTICAL-MOVEMENT.md)
+  and [horizontal](HORIZONTAL-MOVEMENT.md) movement to remaining navigation
+  and editing paths. Qualify reclamation, rollback and undo/redo for
+  [alternative stores](ALTERNATIVE-STORES.md). The SXMS stub uses disk
+  storage, so its tests cannot establish XMS behaviour.
+- Exercise command failures under memory pressure and verify exact saved
+  bytes and [interrupted save recovery](STARTUP-RECOVERY.md). Check that
+  failed commands retain the document, selection and unsaved edits.
+- Recheck the [display and mouse matrix](DISPLAY-MOUSE.md) and legacy CPU
+  paths on the candidate build. The parent project's `make test-dwed-qemu`
+  and `make test-dwed-package` check a staged build. Gate 6 remains open
+  until the parent ships and tests EDIT in its distribution.
 
 Record concrete progress and qualification in commits and machine-readable
 reports. Do not advertise a release until all gates above have evidence.
